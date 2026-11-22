@@ -1,0 +1,12 @@
+# Optional. NOT required for local development (see README). Untested on the machine this was generated on.
+services:
+  tripsplit:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+    volumes:
+      - tripsplit-data:/data
+volumes:
+  tripsplit-data:
