@@ -5,7 +5,7 @@ Deliberately tiny: one JSON document, a process-wide lock, atomic writes
 PostgreSQL/SQLAlchemy later means re-implementing this one class.
 
 NOTE: platforms with an ephemeral disk (Vercel/Render free tiers) lose this file
-on redeploy/restart - fine for now, replace with a real DB before relying on it.
+on redeploy/restart/sleep. Set DATABASE_URL there to use pg_store.PgStore instead.
 """
 from __future__ import annotations
 
@@ -68,6 +68,9 @@ class Store:
     # -- helpers -------------------------------------------------------------
     def __getitem__(self, name: str):
         return self.data[name]
+
+    def has_user(self, user_id: str) -> bool:
+        return user_id in self.data["users"]
 
     def members_of(self, trip_id: str, include_removed: bool = False) -> list[dict]:
         ms = [m for m in self.data["members"].values() if m["trip_id"] == trip_id]

@@ -5,6 +5,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 APP_URL = os.getenv("APP_URL", "http://localhost:5173").rstrip("/")
 DATA_FILE = Path(os.getenv("DATA_FILE", str(BASE_DIR / "data" / "tripsplit.json")))
+# PostgreSQL connection string. When set, trips are stored there instead of DATA_FILE.
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-secret-change-me")
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist")))

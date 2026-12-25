@@ -13,8 +13,15 @@ from app.services.common import require_member
 from app.utils.errors import AppError, Unauthorized
 
 
+def _open_store() -> Store:
+    if config.DATABASE_URL:
+        from app.repositories.pg_store import PgStore
+        return PgStore(config.DATABASE_URL)
+    return Store(config.DATA_FILE)
+
+
 class _Holder:
-    store: Store = Store(config.DATA_FILE)
+    store: Store = _open_store()
 
 
 holder = _Holder()
@@ -27,7 +34,7 @@ def get_store() -> Store:
 def optional_user_id(authorization: str | None = Header(default=None)) -> str | None:
     if authorization and authorization.lower().startswith("bearer "):
         uid = verify_token(authorization[7:].strip())
-        if uid and uid in holder.store["users"]:
+        if uid and holder.store.has_user(uid):
             return uid
     return None
 
@@ -67,11 +74,14 @@ def check_admin_password(request: Request, password: str) -> None:
 
 
 def rate_limit_join(request: Request) -> None:
-    """Small in-memory limiter for invite endpoints: 30 requests / minute / client."""
+    """Small in-memory limiter for invite endpoints: 300 requests / minute / client.
+
+    A whole group often shares one address (hotel Wi-Fi, hosting proxy), so keep this generous;
+    invite tokens are 128-bit random and can't be guessed at this rate."""
     ip = request.client.host if request.client else "?"
     q, now = _hits[ip], time.monotonic()
     while q and now - q[0] > 60:
         q.popleft()
-    if len(q) >= 30:
+    if len(q) >= 300:
         raise AppError("RATE_LIMITED", "Too many attempts. Please wait a minute and try again.", 429)
     q.append(now)

@@ -48,7 +48,7 @@ cd frontend && npm test       # money parsing / formatting / split preview
 ```
 
 ### Environment variables (see `.env.example`)
-`ENVIRONMENT`, `APP_URL`, `DATA_FILE`, `SECRET_KEY` (**required in production**), `CORS_ORIGINS`, `INVITE_DEFAULT_DAYS`, `UPI_ENABLED`, `FRONTEND_DIST`.
+`ENVIRONMENT`, `APP_URL`, `DATA_FILE`, `DATABASE_URL`, `SECRET_KEY` (**required in production**), `CORS_ORIGINS`, `INVITE_DEFAULT_DAYS`, `UPI_ENABLED`, `FRONTEND_DIST`.
 
 ### Data
 Everything lives in one JSON file (`backend/data/tripsplit.json` by default). Reset it with `python -m scripts.reset_dev_db`. Writes are atomic (temp file + rename) and serialized with a lock.
@@ -62,7 +62,7 @@ cd ../backend && ENVIRONMENT=production SECRET_KEY=<long random> APP_URL=https:/
 ```
 Optional Docker: `docker compose up --build` (needs `SECRET_KEY` in `.env`; written but not tested where this was generated).
 
-**Important — JSON storage vs Vercel:** Vercel (and most free tiers) have no persistent disk, so a JSON file will be lost on redeploy/restart. For Vercel/Render/Fly you must either mount a persistent volume (Render disk, Fly volume) **or** replace `backend/app/repositories/json_store.py` with a database implementation (Postgres/SQLite). All services talk only to that class, so it is the one file to swap. Static frontend on Vercel + API elsewhere also works: set `VITE_API_URL` at build time and `CORS_ORIGINS` on the API.
+**Important — JSON storage vs Vercel:** Vercel (and most free tiers) have no persistent disk, so a JSON file will be lost on redeploy/restart. For Vercel/Render/Fly you must either mount a persistent volume (Render disk, Fly volume) **or** set `DATABASE_URL` to a PostgreSQL connection string (e.g. a free Neon database). `/api/health` shows `"storage":"database"` when it is in use. Static frontend on Vercel + API elsewhere also works: set `VITE_API_URL` at build time and `CORS_ORIGINS` on the API.
 
 ## Architecture
 ```

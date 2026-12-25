@@ -17,7 +17,8 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health")
 def health():
-    return {"status": "ok", "app": config.APP_NAME}
+    return {"status": "ok", "app": config.APP_NAME,
+            "storage": "database" if config.DATABASE_URL else "file"}
 
 
 @router.get("/config")
